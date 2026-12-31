@@ -1,0 +1,1078 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Permission Firewall & History Checker — © 2026 Dipak Bhausaheb Sonawane</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b1120',
+            surface: '#131c31',
+            surfaceHover: '#192540',
+            borderDark: '#23304f',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: #131c31;
+      border: 1px solid #23304f;
+      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.7);
+    }
+    .glow-emerald { box-shadow: 0 0 20px rgba(16, 185, 129, 0.18); }
+    .glow-rose { box-shadow: 0 0 20px rgba(244, 63, 94, 0.22); }
+    .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.18); }
+    .glow-amber { box-shadow: 0 0 20px rgba(245, 158, 11, 0.18); }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(16, 185, 129, 0.12));
+      border-color: #06b6d4;
+      color: #f8fafc;
+    }
+    @keyframes pulse-border {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-slow {
+      animation: pulse-border 2.2s ease-in-out infinite;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #23304f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #33466f; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian text-slate-200 selection:bg-cyan-500/30">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-borderDark bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <!-- Shield Lock SVG -->
+          <svg class="w-6 h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
+            Permission Firewall & History Checker
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">v1.0 Demo</span>
+          </h1>
+          <p class="text-xs text-slate-400">User-Controlled Cross-Bank Zero-Trust Withdrawal Layer • © 2026 Dipak Bhausaheb Sonawane</p>
+        </div>
+      </div>
+
+      <!-- Status Pill & Global Kill Switch Quick Info -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div id="global-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          HSM Gate: Fail-Closed Active
+        </div>
+        <button onclick="triggerGlobalKillSwitch()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] transition text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg shadow-rose-900/40 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728" />
+          </svg>
+          Global Kill Switch
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Tab Navigation Bar -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="firewall" onclick="switchTab('firewall')" class="tab-btn tab-active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-borderDark text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
+        1. Permission Firewall
+      </button>
+      <button data-tab="attacks" onclick="switchTab('attacks')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-borderDark text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        2. Attack Simulator
+      </button>
+      <button data-tab="recovery" onclick="switchTab('recovery')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-borderDark text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        3. Dual-Office Recovery
+      </button>
+      <button data-tab="history" onclick="switchTab('history')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-borderDark text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        4. History Checker & Reader
+      </button>
+    </nav>
+  </header>
+
+  <!-- Toast Notification Container (No alert() / confirm()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: PERMISSION FIREWALL ==================== -->
+    <section id="tab-firewall" class="tab-panel space-y-6">
+      <!-- Linked Mock Banks Row -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Linked Bank Accounts (Cross-Bank Protected)</h2>
+          <span class="text-xs text-cyan-400 font-mono">Root Key: PK-ED25519-9F4A...8B21</span>
+        </div>
+        <div id="banks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Two-Column Workspace: Scoped Permissions + Transaction Simulator -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <!-- Scoped Permissions (App Store Model) -->
+        <div class="xl:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Scoped Permissions (App Store Model)</h3>
+              <p class="text-xs text-slate-400">Default-deny for unknown devices. Only explicitly granted permissions can withdraw.</p>
+            </div>
+            <button onclick="toggleAddPermForm()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              + Add Permission
+            </button>
+          </div>
+
+          <!-- Add Permission Collapsible Form -->
+          <div id="add-perm-form" class="hidden rounded-xl bg-obsidian border border-borderDark p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Subject / Device Name</label>
+                <input id="perm-subject" type="text" placeholder="e.g., Accountant Laptop (CA Desk)" class="w-full px-3 py-2 rounded-lg bg-surface border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Max Amount per Tx (₹)</label>
+                <input id="perm-limit" type="number" value="25000" min="100" class="w-full px-3 py-2 rounded-lg bg-surface border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Allowed Banks</label>
+                <select id="perm-banks" class="w-full px-3 py-2 rounded-lg bg-surface border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500">
+                  <option value="Bank A (HDFC)">Bank A (HDFC) only</option>
+                  <option value="Bank B (SBI)">Bank B (SBI) only</option>
+                  <option value="Bank A (HDFC), Bank B (SBI)">HDFC + SBI</option>
+                  <option value="Bank A (HDFC), Bank B (SBI), Bank C (ICICI)">All 3 Banks (HDFC, SBI, ICICI)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Time Window</label>
+                <select id="perm-window" class="w-full px-3 py-2 rounded-lg bg-surface border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500">
+                  <option value="Mon–Fri, 09:00–18:00">Mon–Fri, 09:00–18:00</option>
+                  <option value="Daily, 08:00–22:00">Daily, 08:00–22:00</option>
+                  <option value="24x7 (Trusted Primary)">24x7 (Trusted Primary)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="toggleAddPermForm()" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white cursor-pointer">Cancel</button>
+              <button onclick="addScopedPermission()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer">Sign & Grant Permission</button>
+            </div>
+          </div>
+
+          <div id="permissions-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Transaction Simulator + Fail-Closed HSM Gate -->
+        <div class="xl:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Simulate Outbound Withdrawal</h3>
+            <p class="text-xs text-slate-400">Tests exact-amount dynamic linking & Fail-Closed HSM verification.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Source Bank</label>
+                <select id="tx-bank" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500">
+                  <option value="Bank A (HDFC)">Bank A (HDFC)</option>
+                  <option value="Bank B (SBI)">Bank B (SBI)</option>
+                  <option value="Bank C (ICICI)">Bank C (ICICI)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Amount (₹)</label>
+                <input id="tx-amount" type="number" value="15000" min="1" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Recipient Account / UPI ID</label>
+              <input id="tx-recipient" type="text" value="vendor.supplies@okhdfcbank" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Initiating Device / Operator</label>
+              <select id="tx-device" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-borderDark text-sm text-white focus:outline-none focus:border-cyan-500"></select>
+            </div>
+
+            <!-- Tamper Checkbox -->
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 cursor-pointer">
+              <input id="tx-tamper" type="checkbox" class="mt-0.5 accent-rose-500 w-4 h-4 rounded" />
+              <div class="text-xs">
+                <span class="font-semibold text-rose-300">Tamper amount after approval (₹1 → ₹3,00,000 swap)</span>
+                <p class="text-slate-400 text-[11px] mt-0.5">Simulates an attacker editing the payout after the owner signs a ₹1 verification check.</p>
+              </div>
+            </label>
+
+            <!-- Local Biometric Info Box -->
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-300">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+              </svg>
+              <span><strong>Zero raw biometric data stored at bank</strong> — local Secure Enclave signature only.</span>
+            </div>
+
+            <button onclick="openBiometricPrompt()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white font-semibold text-sm transition cursor-pointer shadow-lg shadow-cyan-900/30">
+              Initiate Biometric Sign & Verify at HSM Gate
+            </button>
+          </div>
+
+          <!-- Latest Verification Verdict Box -->
+          <div id="hsm-verdict" class="hidden rounded-xl p-4 border text-xs space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Append-Only Audit Log -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Append-Only Cryptographic Audit Log</h3>
+            <p class="text-xs text-slate-400">Non-repudiable verification receipts logged across all linked banks.</p>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400" id="audit-count">0 entries</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-borderDark">
+              <tr>
+                <th class="py-2 pr-3">Time</th>
+                <th class="py-2 pr-3">Bank</th>
+                <th class="py-2 pr-3">Device / Initiator</th>
+                <th class="py-2 pr-3">Amount</th>
+                <th class="py-2 pr-3">Dynamic Hash</th>
+                <th class="py-2">HSM Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="audit-log-body" class="divide-y divide-borderDark/60 font-mono text-[11px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ATTACK SIMULATOR ==================== -->
+    <section id="tab-attacks" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Adversarial Attack Simulator (6 Core Scenarios)</h2>
+          <p class="text-xs text-slate-400">Stress-testing the 20-point threat model against real-world banking heist patterns.</p>
+        </div>
+        <button onclick="runAllAttacks()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition cursor-pointer">
+          Run All 6 Scenarios
+        </button>
+      </div>
+
+      <div id="attacks-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: DUAL-OFFICE RECOVERY ==================== -->
+    <section id="tab-recovery" class="tab-panel hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-borderDark pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Walk Into Any Participating Bank — Dual-Office Recovery</h2>
+            <p class="text-xs text-slate-400 mt-0.5">No single clerk, stolen OTP, or leaked Aadhaar/PAN PDF can reset your root key. Requires <strong>2-of-2 independent signatures</strong>: Local Witnessing Office + Main/Home Office.</p>
+          </div>
+          <span id="recovery-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-borderDark self-start md:self-auto">
+            Status: Draft Ticket
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Step 1 -->
+          <div class="rounded-xl bg-obsidian border border-borderDark p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold flex items-center justify-center">1</span>
+              <h3 class="text-sm font-semibold text-white">Select Witnessing Branch & New Key</h3>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Any Local Participating Branch</label>
+              <select id="rec-branch" class="w-full px-3 py-2 rounded-lg bg-surface border border-borderDark text-xs text-white focus:outline-none focus:border-cyan-500">
+                <option value="SBI Shivajinagar Branch, Pune (BR-0412)">SBI Shivajinagar Branch, Pune (BR-0412)</option>
+                <option value="ICICI FC Road Branch, Pune (BR-1189)">ICICI FC Road Branch, Pune (BR-1189)</option>
+                <option value="Bank of Maharashtra Main, Nagpur (BR-0021)">Bank of Maharashtra Main, Nagpur (BR-0021)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">New Device Public Key (Generated Locally)</label>
+              <input id="rec-pubkey" type="text" value="PK-NEW-ED25519-7C3E99A2...F104" class="w-full px-3 py-2 rounded-lg bg-surface border border-borderDark text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500" />
+            </div>
+            <p class="text-[11px] text-slate-400">Zero raw biometrics leave the new device. The witnessing bank only verifies physical identity in person.</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="rounded-xl bg-obsidian border border-borderDark p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold flex items-center justify-center">2</span>
+                <h3 class="text-sm font-semibold text-white">Local Bank Office Sign-Off</h3>
+              </div>
+              <p class="text-[11px] text-slate-400">Witnessing officer verifies original ID + live physical presence and attaches cryptographic stamp #1.</p>
+              <div id="sig-local-box" class="text-[11px] font-mono p-2.5 rounded-lg bg-surface border border-borderDark text-slate-500">
+                Awaiting Signature 1 of 2...
+              </div>
+            </div>
+            <button id="btn-sign-local" onclick="signLocalOffice()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition cursor-pointer">
+              Sign as Local Witnessing Office
+            </button>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="rounded-xl bg-obsidian border border-borderDark p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center justify-center">3</span>
+                <h3 class="text-sm font-semibold text-white">Main / Home Office Sign-Off</h3>
+              </div>
+              <p class="text-[11px] text-slate-400">Home bank operations/fraud desk independently checks account status & no active freeze, then adds stamp #2.</p>
+              <div id="sig-main-box" class="text-[11px] font-mono p-2.5 rounded-lg bg-surface border border-borderDark text-slate-500">
+                Awaiting Signature 2 of 2...
+              </div>
+            </div>
+            <button id="btn-sign-main" onclick="signMainOffice()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+              Sign as Main / Home Office
+            </button>
+          </div>
+        </div>
+
+        <!-- Cooling-Off & Loud Alert Panel (Shown after 2-of-2) -->
+        <div id="cooling-off-panel" class="hidden rounded-2xl p-5 bg-amber-500/10 border border-amber-500/40 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                24–48 Hour Cooling-Off Window Activated (2-of-2 Verified)
+              </h4>
+              <p class="text-xs text-slate-300 mt-1">New device key is placed in <strong>Scoped Recovery Mode</strong> (Max ₹5,000/day until timer expires). Loud alerts dispatched to old email, old SMS, and registered backup guardian.</p>
+            </div>
+            <button onclick="freezeFromRecoveryAlert()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0 cursor-pointer shadow-lg shadow-rose-900/40">
+              I Didn't Request This — Freeze Account
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-mono">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-amber-500/30 text-amber-200">SMS → +91-XXXXX-4210 (Sent)</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-amber-500/30 text-amber-200">Email → d***@example.com (Sent)</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-amber-500/30 text-amber-200">Guardian → Family Backup (Alerted)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HISTORY CHECKER & READER ==================== -->
+    <section id="tab-history" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">History Checker & Reader (Cross-Bank Fund-Flow Tracer)</h2>
+          <p class="text-xs text-slate-400">Traces stolen money hop by hop (A → B → C), tracks proportional tainted share, and flags recoverable mule accounts for auto-lien freeze.</p>
+        </div>
+        <button onclick="runHopTrace()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-lg shadow-cyan-900/30">
+          Run Forward Hop Trace (Seed: T1)
+        </button>
+      </div>
+
+      <!-- Summary Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Flagged Seed Theft (T1)</div>
+          <div class="text-2xl font-bold text-white mt-1">₹1,00,000</div>
+          <div class="text-[11px] font-mono text-rose-400 mt-1">VICTIM-BOM-01 • Permission: MISSING</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-emerald-500/30">
+          <div class="text-xs text-slate-400">Freezable / Recoverable in Mules</div>
+          <div id="metric-recoverable" class="text-2xl font-bold text-emerald-400 mt-1">₹—</div>
+          <div class="text-[11px] text-slate-400 mt-1">MULE-ICICI-303 + MULE-AXIS-404</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-rose-500/30">
+          <div class="text-xs text-slate-400">Already Cashed Out (ATM)</div>
+          <div id="metric-cashed" class="text-2xl font-bold text-rose-400 mt-1">₹—</div>
+          <div class="text-[11px] text-slate-400 mt-1">CASH-ATM-PUNE (Requires Police CCTV)</div>
+        </div>
+      </div>
+
+      <!-- Visual SVG Flow Graph -->
+      <div class="glass-card rounded-2xl p-5 overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white">Visual Money-Trail Graph (A → B → C Hops)</h3>
+          <span id="trace-status" class="text-[11px] font-mono text-slate-400">Click "Run Forward Hop Trace" to highlight path</span>
+        </div>
+        <svg id="money-flow-svg" viewBox="0 0 920 280" class="w-full min-w-[700px] h-auto select-none">
+          <defs>
+            <marker id="arrow-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#475569" />
+            </marker>
+            <marker id="arrow-cyan" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#06b6d4" />
+            </marker>
+            <marker id="arrow-rose" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#f43f5e" />
+            </marker>
+            <marker id="arrow-emerald" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#10b981" />
+            </marker>
+          </defs>
+
+          <!-- Edges -->
+          <line id="edge-t1" x1="175" y1="140" x2="265" y2="140" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-muted)" />
+          <text x="220" y="128" fill="#94a3b8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">₹1,00,000 IMPS</text>
+
+          <path id="edge-t2" d="M 435 125 C 480 125, 480 70, 525 70" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-muted)" />
+          <text x="480" y="62" fill="#94a3b8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">₹60k IMPS</text>
+
+          <path id="edge-t3" d="M 435 155 C 480 155, 480 215, 525 215" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-muted)" />
+          <text x="480" y="238" fill="#94a3b8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">₹40k UPI</text>
+
+          <path id="edge-t4" d="M 695 55 C 720 55, 720 45, 745 45" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-muted)" />
+          <text x="720" y="34" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">₹25k ATM</text>
+
+          <path id="edge-t5" d="M 695 85 C 720 85, 720 135, 745 135" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-muted)" />
+          <text x="720" y="152" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">₹35k IMPS</text>
+
+          <!-- Nodes -->
+          <!-- Hop 0: Victim -->
+          <g id="node-victim">
+            <rect x="15" y="105" width="160" height="70" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2" />
+            <text x="95" y="130" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">VICTIM-BOM-01</text>
+            <text x="95" y="148" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Hop 0 • Seed Debit</text>
+            <text x="95" y="164" fill="#f43f5e" font-size="10" font-weight="600" text-anchor="middle">T1: -₹1,00,000</text>
+          </g>
+
+          <!-- Hop 1: Mule HDFC -->
+          <g id="node-hdfc">
+            <rect x="270" y="105" width="165" height="70" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2" />
+            <text x="352" y="130" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">MULE-HDFC-101</text>
+            <text x="352" y="148" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Hop 1 • Split Hub</text>
+            <text x="352" y="164" fill="#f59e0b" font-size="10" font-weight="600" text-anchor="middle">Taint: 90% Mixed</text>
+          </g>
+
+          <!-- Hop 2a: Mule SBI -->
+          <g id="node-sbi">
+            <rect x="530" y="35" width="165" height="70" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2" />
+            <text x="612" y="60" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">MULE-SBI-202</text>
+            <text x="612" y="78" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Hop 2 • Relay</text>
+            <text x="612" y="94" fill="#f59e0b" font-size="10" font-weight="600" text-anchor="middle">In: ₹60,000</text>
+          </g>
+
+          <!-- Hop 2b: Mule ICICI (Recoverable) -->
+          <g id="node-icici">
+            <rect x="530" y="180" width="165" height="70" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2" />
+            <text x="612" y="205" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">MULE-ICICI-303</text>
+            <text x="612" y="223" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Hop 2 • Terminal</text>
+            <text id="label-icici" x="612" y="239" fill="#10b981" font-size="10" font-weight="600" text-anchor="middle">Hold: ₹40,000</text>
+          </g>
+
+          <!-- Hop 3a: ATM Cash Out -->
+          <g id="node-atm">
+            <rect x="750" y="12" width="155" height="66" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2" />
+            <text x="827" y="36" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">CASH-ATM-PUNE</text>
+            <text x="827" y="53" fill="#f43f5e" font-size="10" font-weight="600" text-anchor="middle">Cashed Out: ₹25,000</text>
+            <text x="827" y="68" fill="#94a3b8" font-size="9" font-family="JetBrains Mono" text-anchor="middle">Hop 3 • ATM Exit</text>
+          </g>
+
+          <!-- Hop 3b: Mule Axis (Recoverable) -->
+          <g id="node-axis">
+            <rect x="750" y="102" width="155" height="66" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2" />
+            <text x="827" y="126" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">MULE-AXIS-404</text>
+            <text id="label-axis" x="827" y="143" fill="#10b981" font-size="10" font-weight="600" text-anchor="middle">Hold: ₹35,000</text>
+            <text x="827" y="158" fill="#94a3b8" font-size="9" font-family="JetBrains Mono" text-anchor="middle">Hop 3 • Terminal</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Structured Hop Table + Auto-Lien Freeze -->
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-white mb-3">Cross-Bank Hop Ledger & Auto-Lien Recovery Actions</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-borderDark">
+              <tr>
+                <th class="py-2 pr-3">Tx ID</th>
+                <th class="py-2 pr-3">Time</th>
+                <th class="py-2 pr-3">From → To</th>
+                <th class="py-2 pr-3">Amount / Rail</th>
+                <th class="py-2 pr-3">Tainted Share</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2 text-right">Recovery Action</th>
+              </tr>
+            </thead>
+            <tbody id="hop-table-body" class="divide-y divide-borderDark/60 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- On-Device Biometric Unlock Modal -->
+  <div id="biometric-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border-cyan-500/40 glow-cyan">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-full bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
+          <svg class="w-8 h-8 text-cyan-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">On-Device Secure Enclave Prompt</h3>
+        <p class="text-xs text-slate-400">Zero raw biometric data stored at bank — local signature only.</p>
+      </div>
+      <div id="bio-summary" class="rounded-xl bg-obsidian border border-borderDark p-3 text-xs space-y-1 font-mono"></div>
+      <div class="flex gap-3">
+        <button onclick="closeBiometricModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Cancel</button>
+        <button onclick="confirmBiometricAndVerify()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">Touch to Sign Locally</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-borderDark bg-obsidian/80 py-4 px-4 sm:px-6 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>Non-financial security prototype • © 2026 Dipak Bhausaheb Sonawane • Open Specification Demo</span>
+      <span class="font-mono text-slate-600">Simulated Client-Side Crypto & HSM Gate</span>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== STATE ====================
+    const state = {
+      banks: [
+        { id: 'HDFC', name: 'Bank A (HDFC)', acct: 'XXXX-XXXX-4821', balance: 485000, status: 'Protected' },
+        { id: 'SBI', name: 'Bank B (SBI)', acct: 'XXXX-XXXX-9104', balance: 312500, status: 'Protected' },
+        { id: 'ICICI', name: 'Bank C (ICICI)', acct: 'XXXX-XXXX-6632', balance: 198000, status: 'Protected' },
+      ],
+      permissions: [
+        { id: 'p1', subject: "Owner's Primary Phone (Passkey)", primary: true, banks: 'Bank A (HDFC), Bank B (SBI), Bank C (ICICI)', limit: 100000, window: '24x7 (Trusted Primary)', active: true },
+        { id: 'p2', subject: "Spouse's Phone", primary: false, banks: 'Bank A (HDFC), Bank B (SBI)', limit: 25000, window: 'Daily, 08:00–22:00', active: true },
+        { id: 'p3', subject: "Accountant Laptop (CA Desk)", primary: false, banks: 'Bank C (ICICI)', limit: 50000, window: 'Mon–Fri, 09:00–18:00', active: true },
+      ],
+      auditLog: [
+        { time: '18:10:02', bank: 'Bank A (HDFC)', device: "Owner's Primary Phone", amount: 4200, hash: '8f3a91c2...e71b', verdict: 'ALLOWED' }
+      ],
+      recovery: { localSigned: false, mainSigned: false, frozen: false },
+      hops: [
+        { id: 'T1', time: '10:00:05', from: 'VICTIM-BOM-01', to: 'MULE-HDFC-101', amount: 100000, rail: 'IMPS', taint: '100% Stolen', status: 'SPLIT_HUB', frozen: false, recoverable: false },
+        { id: 'T2', time: '10:00:42', from: 'MULE-HDFC-101', to: 'MULE-SBI-202', amount: 60000, rail: 'IMPS', taint: '90% Mixed', status: 'RELAYED', frozen: false, recoverable: false },
+        { id: 'T3', time: '10:00:55', from: 'MULE-HDFC-101', to: 'MULE-ICICI-303', amount: 40000, rail: 'UPI', taint: '90% Mixed', status: 'FREEZABLE', frozen: false, recoverable: true, nodeId: 'node-icici', labelId: 'label-icici' },
+        { id: 'T4', time: '10:02:10', from: 'MULE-SBI-202', to: 'CASH-ATM-PUNE', amount: 25000, rail: 'ATM', taint: '90% Mixed', status: 'CASHED_OUT', frozen: false, recoverable: false },
+        { id: 'T5', time: '10:02:30', from: 'MULE-SBI-202', to: 'MULE-AXIS-404', amount: 35000, rail: 'IMPS', taint: '90% Mixed', status: 'FREEZABLE', frozen: false, recoverable: true, nodeId: 'node-axis', labelId: 'label-axis' },
+      ],
+      attacks: [
+        {
+          id: 1,
+          title: 'Stolen Credentials + Spoofed PC',
+          desc: 'Attacker logs in with stolen password + spoofed browser fingerprint but lacks the hardware private key.',
+          verdict: 'BLOCKED AT HSM GATE',
+          color: 'rose',
+          steps: ['Checks session credentials: OK (compromised)', 'Requests hardware signature: MISSING', 'HSM Gate fails closed → ₹0 released', 'Owner alerted with attacker IP/device ID']
+        },
+        {
+          id: 2,
+          title: '₹1 Verification Swap → ₹3,00,000',
+          desc: 'TOCTOU attack: Owner approves ₹1 check, attacker edits payout to ₹3,00,000 before settlement.',
+          verdict: 'BLOCKED (HASH MISMATCH)',
+          color: 'rose',
+          steps: ['Signed hash locked to ₹1.00', 'Incoming settlement payload shows ₹3,00,000', 'Dynamic-link SHA-256 mismatch detected', 'Transaction dropped before execution']
+        },
+        {
+          id: 3,
+          title: 'Valid Key Signature Under Coercion',
+          desc: 'Victim forced to unlock phone; enters designated Duress PIN / panic finger.',
+          verdict: 'SILENTLY FLAGGED & CAPPED',
+          color: 'amber',
+          steps: ['UI displays normal confirmation to protect victim', 'Duress bit embedded in signed payload', 'High-value transfer capped & placed on silent hold', 'Fraud desk + trusted guardian alerted quietly']
+        },
+        {
+          id: 4,
+          title: 'Bank-Side Admin / Vendor API Bypass',
+          desc: 'MahaPay-style breach where compromised middleware pushes payouts without user app OTP.',
+          verdict: 'BLOCKED BY FAIL-CLOSED HSM',
+          color: 'rose',
+          steps: ['Vendor API initiates ₹50,00,000 batch debit', 'Core ledger routes debit through isolated HSM', 'No valid owner public-key token attached', 'HSM refuses to release settlement key']
+        },
+        {
+          id: 5,
+          title: 'Mid-Flight Revocation Lag (Banks A/B/C)',
+          desc: 'Kill Switch pushed while Bank C experiences temporary network delay.',
+          verdict: 'EXPIRED SHORT-LIVED TOKEN',
+          color: 'emerald',
+          steps: ['Kill Switch revokes permissions at Banks A & B', 'Bank C misses push due to 90s lag', 'Attacker replays cached token at Bank C', 'Token TTL (60s) already expired → BLOCKED']
+        },
+        {
+          id: 6,
+          title: 'System-Wide Auth Layer Outage',
+          desc: 'DDoS knocks out the central authorization layer across participating banks.',
+          verdict: 'DEGRADED SURVIVAL MODE',
+          color: 'cyan',
+          steps: ['Central auth service unreachable (503)', 'Small offline emergency spends (≤ ₹1,000) allowed via pre-signed chip budget', 'High-value & new-device withdrawals stay FAIL-CLOSED', 'No unrestricted fail-open exploit possible']
+        },
+      ]
+    };
+
+    // ==================== UTILITIES ====================
+    function showToast(msg, type = 'info') {
+      const colors = {
+        emerald: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        rose: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        amber: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    async function computeDynamicHash(text) {
+      try {
+        const enc = new TextEncoder().encode(text);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+        }
+        return (h >>> 0).toString(16).padStart(8, '0') + 'a9c4e1f08b72d341';
+      }
+    }
+
+    function formatINR(n) {
+      return '₹' + Number(n).toLocaleString('en-IN');
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.dataset.tab === tabId);
+      });
+    }
+
+    // ==================== TAB 1 RENDERING ====================
+    function renderBanks() {
+      const grid = document.getElementById('banks-grid');
+      grid.innerHTML = state.banks.map(b => `
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 ${b.status === 'Frozen' ? 'border-rose-500/50 glow-rose' : 'border-borderDark'}">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">${b.name}</div>
+              <div class="text-[11px] font-mono text-slate-400">${b.acct}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${
+              b.status === 'Frozen'
+                ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+            }">${b.status}</span>
+          </div>
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="text-[10px] text-slate-500 uppercase tracking-wider">Available Balance</div>
+              <div class="text-xl font-bold text-white">${formatINR(b.balance)}</div>
+            </div>
+            <span class="text-[10px] font-mono text-cyan-400">HSM Linked ✓</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPermissions() {
+      const list = document.getElementById('permissions-list');
+      list.innerHTML = state.permissions.map(p => `
+        <div class="rounded-xl p-4 border transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
+          p.active
+            ? 'bg-obsidian border-borderDark hover:border-cyan-500/40'
+            : 'bg-rose-950/20 border-rose-500/30 opacity-80'
+        }">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-semibold text-white">${p.subject}</span>
+              ${p.primary ? '<span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-semibold">PRIMARY</span>' : ''}
+              <span class="text-[10px] px-2 py-0.5 rounded font-semibold ${p.active ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                ${p.active ? 'ACTIVE' : 'REVOKED'}
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              Banks: <span class="text-slate-200">${p.banks}</span> • Max: <span class="text-emerald-400 font-mono">${formatINR(p.limit)}</span> • Window: <span class="text-slate-300">${p.window}</span>
+            </div>
+          </div>
+          <button onclick="togglePermission('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer shrink-0 ${
+            p.active
+              ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30'
+              : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30'
+          }">
+            ${p.active ? 'Revoke' : 'Restore'}
+          </button>
+        </div>
+      `).join('');
+
+      // Sync device dropdown in simulator
+      const sel = document.getElementById('tx-device');
+      const currentVal = sel.value;
+      sel.innerHTML = [
+        ...state.permissions.map(p => `<option value="${p.id}">${p.subject} (${p.active ? 'Active' : 'Revoked'})</option>`),
+        `<option value="unknown">Unknown Spoofed PC (No Key)</option>`
+      ].join('');
+      if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
+    }
+
+    function renderAuditLog() {
+      document.getElementById('audit-count').textContent = `${state.auditLog.length} entries`;
+      document.getElementById('audit-log-body').innerHTML = state.auditLog.slice().reverse().map(row => `
+        <tr class="hover:bg-surfaceHover/50">
+          <td class="py-2.5 pr-3 text-slate-400">${row.time}</td>
+          <td class="py-2.5 pr-3 text-slate-200 font-sans font-medium">${row.bank}</td>
+          <td class="py-2.5 pr-3 text-slate-300 font-sans">${row.device}</td>
+          <td class="py-2.5 pr-3 text-white">${formatINR(row.amount)}</td>
+          <td class="py-2.5 pr-3 text-cyan-400">${row.hash}</td>
+          <td class="py-2.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              row.verdict === 'ALLOWED' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'
+            }">${row.verdict}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleAddPermForm() {
+      document.getElementById('add-perm-form').classList.toggle('hidden');
+    }
+
+    function addScopedPermission() {
+      const subject = document.getElementById('perm-subject').value.trim() || 'Secondary Tablet';
+      const limit = Number(document.getElementById('perm-limit').value) || 10000;
+      const banks = document.getElementById('perm-banks').value;
+      const windowVal = document.getElementById('perm-window').value;
+      state.permissions.push({
+        id: 'p' + Date.now(),
+        subject,
+        primary: false,
+        banks,
+        limit,
+        window: windowVal,
+        active: true
+      });
+      document.getElementById('perm-subject').value = '';
+      toggleAddPermForm();
+      renderPermissions();
+      showToast(`Granted scoped permission to "${subject}" (Max ${formatINR(limit)})`, 'emerald');
+    }
+
+    function togglePermission(id) {
+      const perm = state.permissions.find(p => p.id === id);
+      if (!perm) return;
+      perm.active = !perm.active;
+      renderPermissions();
+      showToast(`${perm.subject}: ${perm.active ? 'RESTORED' : 'REVOKED across all linked banks'}`, perm.active ? 'emerald' : 'rose');
+    }
+
+    function triggerGlobalKillSwitch() {
+      let revokedCount = 0;
+      state.permissions.forEach(p => {
+        if (!p.primary && p.active) {
+          p.active = false;
+          revokedCount++;
+        }
+      });
+      renderPermissions();
+      const pill = document.getElementById('global-status-pill');
+      pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/15 text-rose-400 border border-rose-500/40';
+      pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span> Kill Switch Triggered (${revokedCount} Revoked)`;
+      showToast(`Global Kill Switch: ${revokedCount} non-primary permission(s) revoked instantly across HDFC, SBI & ICICI.`, 'rose');
+    }
+
+    // ==================== BIOMETRIC + HSM SIMULATION ====================
+    function openBiometricPrompt() {
+      const bank = document.getElementById('tx-bank').value;
+      const amount = Number(document.getElementById('tx-amount').value) || 0;
+      const recipient = document.getElementById('tx-recipient').value.trim();
+      const tamper = document.getElementById('tx-tamper').checked;
+      document.getElementById('bio-summary').innerHTML = `
+        <div class="text-slate-400">Source: <span class="text-white">${bank}</span></div>
+        <div class="text-slate-400">Recipient: <span class="text-white">${recipient}</span></div>
+        <div class="text-slate-400">Amount Signed: <span class="text-emerald-400 font-bold">${tamper ? '₹1 (Verification Check)' : formatINR(amount)}</span></div>
+        ${tamper ? '<div class="text-rose-400 text-[10px] mt-1">⚠ Attacker queued ₹3,00,000 swap after signature!</div>' : ''}
+      `;
+      const modal = document.getElementById('biometric-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBiometricModal() {
+      const modal = document.getElementById('biometric-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmBiometricAndVerify() {
+      closeBiometricModal();
+      const bank = document.getElementById('tx-bank').value;
+      const originalAmt = Number(document.getElementById('tx-amount').value) || 0;
+      const recipient = document.getElementById('tx-recipient').value.trim();
+      const deviceId = document.getElementById('tx-device').value;
+      const tamper = document.getElementById('tx-tamper').checked;
+
+      const signedAmt = tamper ? 1 : originalAmt;
+      const executedAmt = tamper ? 300000 : originalAmt;
+      const ts = new Date().toISOString();
+      const nonce = Math.floor(Math.random() * 999999).toString();
+
+      const signedHash = await computeDynamicHash(`${bank}|${recipient}|${signedAmt}|${ts}|${nonce}`);
+      const executedHash = await computeDynamicHash(`${bank}|${recipient}|${executedAmt}|${ts}|${nonce}`);
+
+      const perm = state.permissions.find(p => p.id === deviceId);
+      let verdict = 'ALLOWED';
+      let reason = 'Valid hardware signature, active scoped permission, and exact dynamic hash match.';
+
+      if (deviceId === 'unknown' || !perm) {
+        verdict = 'BLOCKED';
+        reason = 'Unapproved device: no valid signed permission token attached.';
+      } else if (!perm.active) {
+        verdict = 'BLOCKED';
+        reason = 'Permission token has been REVOKED across linked banks.';
+      } else if (!perm.banks.includes(bank)) {
+        verdict = 'BLOCKED';
+        reason = `Device is not authorized for ${bank}.`;
+      } else if (tamper || signedHash !== executedHash) {
+        verdict = 'BLOCKED';
+        reason = 'DYNAMIC LINKING MISMATCH: Amount swapped after approval (₹1 → ₹3,00,000). HSM failed closed!';
+      } else if (executedAmt > perm.limit) {
+        verdict = 'BLOCKED';
+        reason = `Exceeds scoped permission cap (${formatINR(perm.limit)}).`;
+      }
+
+      const verdictBox = document.getElementById('hsm-verdict');
+      verdictBox.classList.remove('hidden');
+      verdictBox.className = `rounded-xl p-4 border text-xs space-y-2 ${
+        verdict === 'ALLOWED'
+          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200 glow-emerald'
+          : 'bg-rose-500/10 border-rose-500/40 text-rose-200 glow-rose'
+      }`;
+      verdictBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sm">HSM GATE VERDICT: ${verdict}</span>
+          <span class="font-mono text-[10px] opacity-80">Nonce #${nonce}</span>
+        </div>
+        <p class="text-slate-300">${reason}</p>
+        <div class="font-mono text-[10px] bg-obsidian/70 rounded p-2 break-all text-cyan-300">
+          Signed Hash: ${signedHash.slice(0, 32)}...
+          ${tamper ? `<br><span class="text-rose-400">Exec Hash:   ${executedHash.slice(0, 32)}... (MISMATCH)</span>` : ''}
+        </div>
+      `;
+
+      state.auditLog.push({
+        time: new Date().toTimeString().slice(0, 8),
+        bank,
+        device: perm ? perm.subject : 'Unknown Spoofed PC',
+        amount: executedAmt,
+        hash: signedHash.slice(0, 8) + '...' + signedHash.slice(-4),
+        verdict
+      });
+      renderAuditLog();
+      showToast(`HSM Gate: ${verdict} (${formatINR(executedAmt)})`, verdict === 'ALLOWED' ? 'emerald' : 'rose');
+    }
+
+    // ==================== TAB 2: ATTACK SIMULATOR ====================
+    function renderAttacks() {
+      const grid = document.getElementById('attacks-grid');
+      const colorMap = {
+        rose: 'border-rose-500/30 text-rose-400 bg-rose-500/10',
+        amber: 'border-amber-500/30 text-amber-400 bg-amber-500/10',
+        emerald: 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10',
+        cyan: 'border-cyan-500/30 text-cyan-400 bg-cyan-500/10',
+      };
+      grid.innerHTML = state.attacks.map(a => `
+        <div id="attack-card-${a.id}" class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 border-borderDark transition">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[11px] font-mono text-slate-500">SCENARIO 0${a.id}</span>
+              <span id="attack-badge-${a.id}" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full border ${colorMap[a.color]}">${a.verdict}</span>
+            </div>
+            <h3 class="text-sm font-bold text-white">${a.title}</h3>
+            <p class="text-xs text-slate-400">${a.desc}</p>
+            <ul id="attack-steps-${a.id}" class="hidden mt-3 space-y-1.5 text-[11px] font-mono text-slate-300 bg-obsidian p-3 rounded-xl border border-borderDark"></ul>
+          </div>
+          <button onclick="runAttack(${a.id})" class="w-full py-2 rounded-xl bg-surfaceHover hover:bg-slate-700 border border-borderDark text-xs font-semibold text-white transition cursor-pointer">
+            Run Simulation
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function runAttack(id) {
+      const a = state.attacks.find(x => x.id === id);
+      if (!a) return;
+      const ul = document.getElementById(`attack-steps-${id}`);
+      const badge = document.getElementById(`attack-badge-${id}`);
+      ul.innerHTML = '';
+      ul.classList.remove('hidden');
+      badge.classList.add('hidden');
+
+      a.steps.forEach((step, idx) => {
+        setTimeout(() => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2';
+          li.innerHTML = `<span class="text-cyan-400">›</span><span>${step}</span>`;
+          ul.appendChild(li);
+          if (idx === a.steps.length - 1) {
+            badge.classList.remove('hidden');
+          }
+        }, idx * 240);
+      });
+    }
+
+    function runAllAttacks() {
+      state.attacks.forEach((a, i) => setTimeout(() => runAttack(a.id), i * 180));
+      showToast('Running all 6 adversarial scenarios...', 'info');
+    }
+
+    // ==================== TAB 3: DUAL-OFFICE RECOVERY ====================
+    function signLocalOffice() {
+      const branch = document.getElementById('rec-branch').value;
+      state.recovery.localSigned = true;
+      document.getElementById('sig-local-box').className = 'text-[11px] font-mono p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-300';
+      document.getElementById('sig-local-box').textContent = `SIGNED #1 ✓ • ${branch.split('(')[1].replace(')', '')} • Officer ID: OFF-4482`;
+      document.getElementById('btn-sign-local').disabled = true;
+      document.getElementById('btn-sign-local').classList.add('opacity-50');
+      updateRecoveryStatus();
+      showToast('Signature 1 of 2 attached by Local Witnessing Office.', 'amber');
+    }
+
+    function signMainOffice() {
+      if (!state.recovery.localSigned) {
+        showToast('Local Witnessing Office must verify & sign first (Step 2).', 'rose');
+        return;
+      }
+      state.recovery.mainSigned = true;
+      document.getElementById('sig-main-box').className = 'text-[11px] font-mono p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/40 text-emerald-300';
+      document.getElementById('sig-main-box').textContent = `SIGNED #2 ✓ • Main Fraud/Ops Desk • Verified Clean`;
+      document.getElementById('btn-sign-main').disabled = true;
+      document.getElementById('btn-sign-main').classList.add('opacity-50');
+      updateRecoveryStatus();
+      showToast('2-of-2 Dual-Office Verification Complete! Cooling-off window active.', 'emerald');
+    }
+
+    function updateRecoveryStatus() {
+      const badge = document.getElementById('recovery-badge');
+      if (state.recovery.localSigned && state.recovery.mainSigned) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        badge.textContent = 'Status: 2-of-2 Verified • Cooling-Off Active';
+        document.getElementById('cooling-off-panel').classList.remove('hidden');
+      } else if (state.recovery.localSigned) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+        badge.textContent = 'Status: 1-of-2 Signed (Awaiting Main Office)';
+      }
+    }
+
+    function freezeFromRecoveryAlert() {
+      state.banks.forEach(b => b.status = 'Frozen');
+      renderBanks();
+      const badge = document.getElementById('recovery-badge');
+      badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/40';
+      badge.textContent = 'Status: EMERGENCY FREEZE ACTIVE';
+      showToast('Emergency Freeze triggered across all 3 banks. Recovery key cancelled.', 'rose');
+    }
+
+    // ==================== TAB 4: HISTORY CHECKER & READER ====================
+    function renderHopsTable() {
+      const statusBadge = {
+        SPLIT_HUB: '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">SPLIT HUB</span>',
+        RELAYED: '<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">RELAYED</span>',
+        CASHED_OUT: '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px] font-bold">CASHED OUT</span>',
+        FREEZABLE: '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">FREEZABLE</span>',
+      };
+
+      document.getElementById('hop-table-body').innerHTML = state.hops.map(h => `
+        <tr class="hover:bg-surfaceHover/50">
+          <td class="py-3 pr-3 font-mono font-bold text-cyan-400">${h.id}</td>
+          <td class="py-3 pr-3 font-mono text-slate-400">${h.time}</td>
+          <td class="py-3 pr-3 font-mono text-slate-200">${h.from} <span class="text-slate-500">→</span> ${h.to}</td>
+          <td class="py-3 pr-3 font-mono text-white">${formatINR(h.amount)} <span class="text-slate-500">${h.rail}</span></td>
+          <td class="py-3 pr-3 text-amber-300 font-medium">${h.taint}</td>
+          <td class="py-3 pr-3">${h.frozen ? '<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-500/40">AUTO-LIEN FROZEN</span>' : statusBadge[h.status]}</td>
+          <td class="py-3 text-right">
+            ${h.recoverable && !h.frozen
+              ? `<button onclick="freezeMule('${h.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer">Send Auto-Lien Freeze</button>`
+              : h.frozen
+                ? `<span class="text-cyan-400 text-[11px] font-mono">Lien Locked ✓</span>`
+                : `<span class="text-slate-600 text-[11px]">—</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function runHopTrace() {
+      const setEdge = (id, color, marker) => {
+        const el = document.getElementById(id);
+        el.setAttribute('stroke', color);
+        el.setAttribute('stroke-width', '3.5');
+        el.setAttribute('marker-end', `url(#${marker})`);
+      };
+      const setNodeBorder = (id, color) => {
+        document.querySelector(`#${id} rect`).setAttribute('stroke', color);
+      };
+
+      setTimeout(() => { setNodeBorder('node-victim', '#f43f5e'); setEdge('edge-t1', '#06b6d4', 'arrow-cyan'); }, 100);
+      setTimeout(() => { setNodeBorder('node-hdfc', '#f59e0b'); setEdge('edge-t2', '#06b6d4', 'arrow-cyan'); setEdge('edge-t3', '#10b981', 'arrow-emerald'); }, 400);
+      setTimeout(() => { setNodeBorder('node-sbi', '#f59e0b'); setNodeBorder('node-icici', '#10b981'); }, 700);
+      setTimeout(() => {
+        setEdge('edge-t4', '#f43f5e', 'arrow-rose');
+        setEdge('edge-t5', '#10b981', 'arrow-emerald');
+        setNodeBorder('node-atm', '#f43f5e');
+        setNodeBorder('node-axis', '#10b981');
+        document.getElementById('metric-recoverable').textContent = '₹75,000';
+        document.getElementById('metric-cashed').textContent = '₹25,000';
+        document.getElementById('trace-status').textContent = 'Trace Complete: 5 hops across 4 banks + ATM exit';
+        showToast('Forward Hop Trace complete: ₹75,000 freezable across ICICI & Axis mules!', 'emerald');
+      }, 1000);
+    }
+
+    function freezeMule(hopId) {
+      const h = state.hops.find(x => x.id === hopId);
+      if (!h) return;
+      h.frozen = true;
+      if (h.nodeId) document.querySelector(`#${h.nodeId} rect`).setAttribute('stroke', '#06b6d4');
+      if (h.labelId) document.getElementById(h.labelId).textContent = `FROZEN: ${formatINR(h.amount)}`;
+      renderHopsTable();
+      showToast(`Auto-Lien Freeze sent to ${h.to} for ${formatINR(h.amount)}.`, 'emerald');
+    }
+
+    // ==================== INIT ====================
+    renderBanks();
+    renderPermissions();
+    renderAuditLog();
+    renderAttacks();
+    renderHopsTable();
+  </script>
+</body>
+</html>
+```
